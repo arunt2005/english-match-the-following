@@ -1,0 +1,155 @@
+@import url("style2.css");
+
+
+
+/* Position the home button absolutely in the top left */
+.home-btn {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: blue;
+    font-family: sans-serif; /* Match your app's font */
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Hover effects matching the neon UI theme */
+.home-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #38bdf8; /* Soft blue glow */
+    color: #38bdf8;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Active click state animation */
+.home-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 0 5px rgba(56, 189, 248, 0.2);
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f7f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+	min-height: 100vh;
+    margin: 0;
+}
+
+.game-container {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    text-align: center;
+    /* Changed max-width to let the container expand for long text strings */
+    max-width: 900px; 
+    width: 100%;
+}
+
+h2 { color: #333; margin-bottom: 5px; }
+p { color: #666; font-size: 0.95rem; margin-bottom: 25px; }
+
+.match-box {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 20px;
+}
+
+.column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-height: 200px;
+}
+
+/* Row wrapping the Column B items */
+.match-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+/* Crucial update: Forces Column B text to stay on a single horizontal line */
+.value-label {
+    font-weight: bold;
+    color: #34495e;
+    text-align: left;
+    white-space: nowrap; /* Prevents text wrapping */
+}
+
+/* Crucial update: Forces Column A draggable items to stay on a single horizontal line */
+.draggable {
+    background-color: #3498db;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: grab;
+    font-weight: bold;
+    user-select: none;
+    text-align: center;
+    white-space: nowrap; /* Prevents text wrapping inside the button */
+    box-sizing: border-box;
+}
+
+/* Drop zones */
+.dropzone {
+    flex: 1;
+    background-color: #ecf0f1;
+    border: 2px dashed #bdc3c7;
+    border-radius: 6px;
+    min-height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* Added min-width so the drop container stays wide enough to hold items horizontally */
+    min-width: 150px; 
+}
+
+.dropzone.hovered { 
+    background-color: #dfe6e9; 
+    border-color: #3498db; 
+}
+
+/* When a draggable item is inside a dropzone */
+.dropzone .draggable { 
+    width: calc(100% - 10px); 
+    padding: 8px; 
+}
+
+/* Validation Statuses */
+.dropzone.correct { background-color: #d4edda; border-color: #28a745; }
+.dropzone.correct .draggable { background-color: #28a745; }
+
+.dropzone.incorrect { background-color: #f8d7da; border-color: #dc3545; }
+.dropzone.incorrect .draggable { background-color: #dc3545; }
+
+/* Buttons & Messages */
+.btn-group { margin-top: 25px; display: flex; justify-content: center; gap: 15px; }
+button { padding: 10px 20px; font-size: 1rem; border-radius: 6px; cursor: pointer; border: none; font-weight: bold; }
+#submit-btn { background-color: #2ecc71; color: white; }
+#reset-btn { background-color: #95a5a6; color: white; }
+#score-msg { margin-top: 20px; font-size: 1.2rem; font-weight: bold; }
