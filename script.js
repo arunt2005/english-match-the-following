@@ -1,130 +1,207 @@
 // ==========================================
-// ⚙️ CONFIGURATION BLOCK (Edit your data here)
+// CONFIGURATION: Edit your quiz data here!
 // ==========================================
-const GAME_CONFIG = [
-    { id: "1", key: "Swaminathan", value: "Copied the map" },
-    { id: "2", key: "Mani", value: "Bundle of brinjals" },
-    { id: "3", key: "School Clerk", value: "Believed to know question papers" },
-    { id: "4", key: "Father", value: "Strict father" },
-    { id: "5", key: "Atlas", value: "Europe" }
-];
+const GAME_CONFIG = {
+    title: "Match the Following",
+    instruction: "Tap an item on the left, then tap its match on the right to pair them up.",
+    data: [
+        { left: "Swaminathan", right: "Copied the map" },
+        { left: "Mani", right: "Bundle of brinjals" },
+        { left: "School Clerk", right: "Believed to know question papers" },
+        { left: "Father", right: "Strict father" },
+        { left: "Atlas", right: "Europe" }
+    ]
+};
 
-// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    const leftColumn = document.getElementById('left-column');
+    const rightColumn = document.getElementById('right-column');
+    const submitBtn = document.getElementById('submit-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const resultMessage = document.getElementById('result-message');
+    
+    // Set customized headers
+    document.getElementById('game-title').innerText = GAME_CONFIG.title;
+    document.getElementById('game-instruction').innerText = GAME_CONFIG.instruction;
 
-const itemsColumn = document.getElementById('items-column');
-const targetsColumn = document.getElementById('targets-column');
-const submitBtn = document.getElementById('submit-btn');
-const resetBtn = document.getElementById('reset-btn');
-const scoreMsg = document.getElementById('score-msg');
+    let selectedLeft = null;
+    let selectedRight = null;
+    let pairCounter = 1;
+    const totalItems = GAME_CONFIG.data.length;
 
-let draggedItem = null;
+    // Initialize the game UI
+    initGame();
 
-// Initialize and generate the game components automatically
-function initGame() {
-    itemsColumn.innerHTML = "";
-    targetsColumn.innerHTML = "";
-    scoreMsg.innerText = "";
+    function initGame() {
+        leftColumn.innerHTML = '';
+        rightColumn.innerHTML = '';
+        
+        const leftItems = [];
+        const rightItems = [];
 
-    // 1. Generate Column A (Draggable keys) - Scrambled/Shuffled randomly
-    const shuffledKeys = [...GAME_CONFIG].sort(() => Math.random() - 0.5);
-    shuffledKeys.forEach(item => {
-        const dragEl = document.createElement('div');
-        dragEl.className = 'draggable';
-        dragEl.draggable = true;
-        dragEl.id = item.id;
-        dragEl.innerText = item.key;
+        // Build items out from configuration array
+        GAME_CONFIG.data.forEach((item, index) => {
+            const id = index + 1; // Creates a distinct pairing ID tracker
 
-        // Drag events
-        dragEl.addEventListener('dragstart', () => draggedItem = dragEl);
-        dragEl.addEventListener('dragend', () => draggedItem = null);
+            // Create Left element
+            const leftEl = document.createElement('div');
+            leftEl.className = 'item';
+            leftEl.setAttribute('data-id', id);
+            leftEl.innerText = item.left;
+            leftItems.push(leftEl);
 
-        itemsColumn.appendChild(dragEl);
-    });
-
-    // 2. Generate Column B (Static values and dropzones)
-    GAME_CONFIG.forEach(item => {
-        const rowEl = document.createElement('div');
-        rowEl.className = 'match-row';
-
-        const labelEl = document.createElement('span');
-        labelEl.className = 'value-label';
-        labelEl.innerText = item.value + ":";
-
-        const dropzoneEl = document.createElement('div');
-        dropzoneEl.className = 'dropzone';
-        dropzoneEl.setAttribute('data-match', item.id);
-
-        // Dropzone drag-drop events
-        dropzoneEl.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropzoneEl.classList.add('hovered');
-        });
-        dropzoneEl.addEventListener('dragleave', () => dropzoneEl.classList.remove('hovered'));
-        dropzoneEl.addEventListener('drop', () => {
-            dropzoneEl.classList.remove('hovered');
-            if (dropzoneEl.children.length === 0 && draggedItem) {
-                dropzoneEl.appendChild(draggedItem);
-            }
+            // Create Right element
+            const rightEl = document.createElement('div');
+            rightEl.className = 'item';
+            rightEl.setAttribute('data-match', id);
+            rightEl.innerText = item.right;
+            rightItems.push(rightEl);
         });
 
-        rowEl.appendChild(labelEl);
-        rowEl.appendChild(dropzoneEl);
-        targetsColumn.appendChild(rowEl);
-    });
-}
+        // Shuffle the right-side elements so they don't line up perfectly
+        rightItems.sort(() => Math.random() - 0.5);
 
-// Global drop zone target to allow dragging elements back to Column A
-itemsColumn.addEventListener('dragover', (e) => e.preventDefault());
-itemsColumn.addEventListener('drop', () => {
-    if (draggedItem) itemsColumn.appendChild(draggedItem);
-});
+        // Inject elements into their respective DOM nodes
+        leftItems.forEach(el => leftColumn.appendChild(el));
+        rightItems.forEach(el => rightColumn.appendChild(el));
+    }
 
-// Submit validation
-submitBtn.addEventListener('click', () => {
-    const dropzones = document.querySelectorAll('.dropzone');
-    let correctCount = 0;
-    let wrongCount = 0;
-    let unanswered = 0;
+    // Left Column Event Handler
+    leftColumn.addEventListener('click', (e) => {
+        const target = e.target.closest('.item');
+        if (!target || target.classList.contains('submitted')) return;
 
-    dropzones.forEach(dropzone => {
-        const expectedMatch = dropzone.getAttribute('data-match');
-        const placedItem = dropzone.firstElementChild;
-
-        dropzone.className = 'dropzone'; // Reset validation styles
-
-        if (!placedItem) {
-            unanswered++;
+        if (selectedLeft === target) {
+            target.classList.remove('selected');
+            selectedLeft = null;
             return;
         }
 
-        if (placedItem.id === expectedMatch) {
-            dropzone.classList.add('correct');
-            correctCount++;
-        } else {
-            dropzone.classList.add('incorrect');
-            wrongCount++;
-        }
+        if (selectedLeft) selectedLeft.classList.remove('selected');
+        selectedLeft = target;
+        selectedLeft.classList.add('selected');
+        
+        handlePairing();
     });
 
-    // Handle score reporting relative to the dynamic total items configuration
-    const totalItems = GAME_CONFIG.length;
+    // Right Column Event Handler
+    rightColumn.addEventListener('click', (e) => {
+        const target = e.target.closest('.item');
+        if (!target || target.classList.contains('submitted')) return;
 
-    if (unanswered > 0) {
-        scoreMsg.style.color = "#e67e22";
-        scoreMsg.innerText = `⚠️ Please match all items before submitting! (${unanswered} empty)`;
-    } else {
-        if (correctCount === totalItems) {
-            scoreMsg.style.color = "#27ae60";
-            scoreMsg.innerText = `🎉 Perfect! All ${correctCount}/${totalItems} are correct!`;
+        if (selectedRight === target) {
+            target.classList.remove('selected');
+            selectedRight = null;
+            return;
+        }
+
+        if (selectedRight) selectedRight.classList.remove('selected');
+        selectedRight = target;
+        selectedRight.classList.add('selected');
+        
+        handlePairing();
+    });
+
+    function handlePairing() {
+        if (!selectedLeft || !selectedRight) return;
+
+        // Clear any prior mappings these elements had
+        clearPreviousPairing(selectedLeft, 'left');
+        clearPreviousPairing(selectedRight, 'right');
+
+        const currentPairNum = pairCounter++;
+        
+        selectedLeft.setAttribute('data-pair-id', currentPairNum);
+        selectedRight.setAttribute('data-pair-id', currentPairNum);
+
+        addBadge(selectedLeft, currentPairNum);
+        addBadge(selectedRight, currentPairNum);
+
+        selectedLeft.classList.replace('selected', 'paired');
+        selectedRight.classList.replace('selected', 'paired');
+
+        selectedLeft = null;
+        selectedRight = null;
+
+        checkIfAllMapped();
+    }
+
+    function clearPreviousPairing(element, side) {
+        const oldPairId = element.getAttribute('data-pair-id');
+        if (!oldPairId) return;
+
+        const selector = side === 'left' ? '#right-column .item' : '#left-column .item';
+        document.querySelectorAll(selector).forEach(el => {
+            if (el.getAttribute('data-pair-id') === oldPairId) {
+                el.removeAttribute('data-pair-id');
+                el.classList.remove('paired');
+                const badge = el.querySelector('.pair-badge');
+                if (badge) badge.remove();
+            }
+        });
+
+        element.removeAttribute('data-pair-id');
+        const badge = element.querySelector('.pair-badge');
+        if (badge) badge.remove();
+    }
+
+    function addBadge(element, num) {
+        const oldBadge = element.querySelector('.pair-badge');
+        if (oldBadge) oldBadge.remove();
+
+        const badge = document.createElement('span');
+        badge.className = 'pair-badge';
+        badge.innerText = num;
+        element.appendChild(badge);
+    }
+
+    function checkIfAllMapped() {
+        const pairedLefts = leftColumn.querySelectorAll('.item.paired').length;
+        if (pairedLefts === totalItems) {
+            submitBtn.classList.remove('hidden');
         } else {
-            scoreMsg.style.color = "#c0392b";
-            scoreMsg.innerText = `📊 Results: ${correctCount} Correct, ${wrongCount} Wrong (Out of ${totalItems}).`;
+            submitBtn.classList.add('hidden');
         }
     }
+
+    // Process Submission & Grading
+    submitBtn.addEventListener('click', () => {
+        let score = 0;
+        submitBtn.classList.add('hidden');
+
+        leftColumn.querySelectorAll('.item').forEach(leftItem => {
+            leftItem.classList.add('submitted');
+            const leftId = leftItem.getAttribute('data-id');
+            const pairId = leftItem.getAttribute('data-pair-id');
+
+            const rightItem = rightColumn.querySelector(`[data-pair-id="${pairId}"]`);
+            rightItem.classList.add('submitted');
+            
+            const rightMatchId = rightItem.getAttribute('data-match');
+
+            if (leftId === rightMatchId) {
+                leftItem.classList.replace('paired', 'correct');
+                rightItem.classList.replace('paired', 'correct');
+                score++;
+            } else {
+                leftItem.classList.replace('paired', 'wrong');
+                rightItem.classList.replace('paired', 'wrong');
+            }
+        });
+
+        resultMessage.innerText = `You scored ${score} out of ${totalItems}!`;
+        resultMessage.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+    });
+
+    // Reset layout
+    resetBtn.addEventListener('click', () => {
+        pairCounter = 1;
+        resultMessage.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        submitBtn.classList.add('hidden');
+        
+        // Re-initialize lists and shuffle the configurations cleanly again
+        initGame();
+    });
 });
-
-// Reset event handler triggers fresh map rendering
-resetBtn.addEventListener('click', initGame);
-
-// Run game generation on launch
-initGame();
